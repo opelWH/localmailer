@@ -1,0 +1,4 @@
+# Rdzeń aplikacji działa na samej bibliotece standardowej Pythona 3.10+.
+# Playwright jest potrzebny tylko w trybie auto (przeglądarka sama klika "Wyślij").
+# Używa Chrome/Edge zainstalowanego na komputerze, więc 'playwright install' nie jest wymagane.
+playwright>=1.40

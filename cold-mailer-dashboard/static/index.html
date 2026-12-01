@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Lokalny Mailer - panel wysyłki</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#top" aria-label="Lokalny Mailer">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span><strong>Lokalny</strong><small>MAILER / 01</small></span>
+      </a>
+      <nav aria-label="Nawigacja">
+        <a class="nav-link active" href="#kolejka"><span>⌁</span>Kolejka</a>
+        <a class="nav-link" href="#konta"><span>◎</span>Konta</a>
+        <a class="nav-link" href="#import"><span>↥</span>Excel</a>
+      </nav>
+      <div class="sidebar-note">
+        <span class="signal"></span>
+        <div><strong>Serwer lokalny</strong><small>127.0.0.1 · dane zostają na tym komputerze</small></div>
+      </div>
+    </aside>
+
+    <main id="top">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">KAMPANIA / PANEL OPERATORA</p>
+          <h1>Każda wiadomość.<br><em>Pod Twoją kontrolą.</em></h1>
+        </div>
+        <div class="mode-card">
+          <span id="mode-dot" class="mode-dot"></span>
+          <div><small>Tryb pracy</small><strong id="mode-label">Ładowanie…</strong></div>
+          <button class="text-button" id="open-config" type="button">Konfiguruj</button>
+        </div>
+      </header>
+
+      <section class="stats" aria-label="Statystyki kolejki">
+        <article><span>W kolejce</span><strong id="stat-pending">-</strong><small>gotowe lub po teście</small></article>
+        <article><span>Wysłane</span><strong id="stat-sent">-</strong><small>potwierdzone po wysłaniu w Gmailu</small></article>
+        <article><span>Odpowiedzi</span><strong id="stat-replied">-</strong><small>wykryte przez IMAP</small></article>
+        <article><span>Błędy</span><strong id="stat-error">-</strong><small>do poprawy</small></article>
+      </section>
+
+      <section id="konta" class="section-block accounts-section">
+        <div class="section-heading">
+          <div><p class="eyebrow">ROTACJA 1 → 2 → 3</p><h2>Trzy tory wysyłki</h2></div>
+          <p>Każdy kolejny wiersz Excela trafia do następnego konta. Konto możesz też wskazać ręcznie w kolumnie <code>konto</code>.</p>
+        </div>
+        <div class="rotation-line" aria-hidden="true"><span id="rotation-beam"></span></div>
+        <div id="account-grid" class="account-grid" aria-live="polite"></div>
+      </section>
+
+      <section id="import" class="section-block import-section">
+        <div class="import-copy">
+          <p class="eyebrow">ŹRÓDŁO WIADOMOŚCI</p>
+          <h2>Wklej dane do Excela</h2>
+          <p>Kolumny wymagane: <b>email</b>, <b>temat</b>, <b>tresc</b>. Opcjonalnie dodaj <b>firma</b> i numer <b>konto</b> (1-3).</p>
+          <div class="button-row">
+            <a class="button secondary" href="/api/template">Pobierz szablon</a>
+            <button class="button secondary" id="import-disk" type="button">Wczytaj plik z folderu</button>
+          </div>
+        </div>
+        <label class="drop-zone" id="drop-zone">
+          <input id="file-input" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+          <span class="drop-icon" aria-hidden="true">↥</span>
+          <strong>Upuść tutaj plik .xlsx</strong>
+          <small>lub kliknij, aby go wybrać · maks. 2 MB</small>
+        </label>
+      </section>
+
+      <section id="kolejka" class="section-block queue-section">
+        <div class="section-heading queue-heading">
+          <div><p class="eyebrow">OUTBOX</p><h2>Kolejka wiadomości</h2></div>
+          <div class="queue-actions">
+            <button class="button secondary" id="check-replies" type="button">Sprawdź odpowiedzi</button>
+            <button class="button primary" id="send-selected" type="button">Wyślij automatycznie</button>
+          </div>
+        </div>
+        <div class="filterbar">
+          <label class="check-all"><input type="checkbox" id="select-all"> Zaznacz możliwe do wysłania</label>
+          <div class="filter-tabs" role="group" aria-label="Filtr statusu">
+            <button class="filter active" data-filter="all" type="button">Wszystkie</button>
+            <button class="filter" data-filter="pending" type="button">Kolejka</button>
+            <button class="filter" data-filter="sent" type="button">Wysłane</button>
+            <button class="filter" data-filter="replied" type="button">Odpowiedzi</button>
+          </div>
+        </div>
+        <div id="auto-panel" class="auto-panel" hidden aria-live="polite">
+          <div class="auto-head">
+            <div><strong id="auto-title">Wysyłka automatyczna</strong><small id="auto-meta"></small></div>
+            <button class="button secondary compact" id="auto-stop" type="button">Zatrzymaj</button>
+          </div>
+          <div class="auto-track"><span id="auto-bar"></span></div>
+          <pre id="auto-log" class="auto-log"></pre>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th class="select-col"></th><th>Odbiorca</th><th>Wiadomość</th><th>Konto</th><th>Status</th><th>Data</th><th></th></tr></thead>
+            <tbody id="message-rows"></tbody>
+          </table>
+          <div id="empty-state" class="empty-state" hidden>
+            <span>✉</span><h3>Kolejka jest pusta</h3><p>Uzupełnij szablon Excela i wczytaj go do panelu.</p>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <span>Lokalny Mailer 1.1</span>
+        <span>Przeglądarka wysyła z Twojego Gmaila · bez SMTP · IMAP sprawdza odpowiedzi</span>
+      </footer>
+    </main>
+  </div>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <dialog id="preview-dialog">
+    <button class="dialog-close" id="close-preview" type="button" aria-label="Zamknij">×</button>
+    <p class="eyebrow">PODGLĄD WIADOMOŚCI</p>
+    <h2 id="preview-subject"></h2>
+    <p id="preview-meta" class="preview-meta"></p>
+    <pre id="preview-body"></pre>
+  </dialog>
+  <dialog id="compose-dialog" class="compose-dialog">
+    <button class="dialog-close" id="close-compose" type="button" aria-label="Zamknij">×</button>
+    <p class="eyebrow">WIADOMOŚĆ OTWARTA W CHROMIUM</p>
+    <h2 id="compose-subject">Sprawdź formularz w Gmailu</h2>
+    <p id="compose-meta" class="preview-meta"></p>
+    <div class="compose-checklist">
+      <span>1</span><p>W osobnym profilu Chromium sprawdź odbiorcę, temat i treść.</p>
+      <span>2</span><p>Kliknij <b>Wyślij</b> bezpośrednio w Gmailu.</p>
+      <span>3</span><p>Wróć tutaj i potwierdź wynik, aby otworzyć następną wiadomość.</p>
+    </div>
+    <div class="compose-actions">
+      <button class="button secondary" id="compose-not-sent" type="button">Nie wysłałem - następna</button>
+      <button class="button primary" id="compose-sent" type="button">Wysłane - następna</button>
+    </div>
+  </dialog>
+  <script src="/app.js" defer></script>
+</body>
+</html>
