@@ -110,8 +110,8 @@ Jedyna zewnętrzna biblioteka to **Playwright** (tylko do trybu auto). Reszta to
 ### macOS / Linux
 
 ```bash
-git clone https://github.com/patrykolech/cold-mailer-dashboard.git
-cd cold-mailer-dashboard
+git clone https://github.com/opelWH/localmailer.git
+cd localmailer/cold-mailer-dashboard
 pip install -r requirements.txt
 cp .env.example .env && nano .env      # adresy kont
 ./uruchom.sh                            # albo: python3 start.py
@@ -281,4 +281,4 @@ Automatyczne sterowanie interfejsem Gmaila może być niezgodne z warunkami korz
 
 ---
 
-**Autor:** Patryk Olech · AI Automation & GTM Engineer · [inne projekty](https://github.com/patrykolech) · Licencja [MIT](LICENSE)
+**Autor:** Bartosz Olech · AI Automation & GTM Engineer · [inne projekty](https://github.com/opelWH) · Licencja [MIT](LICENSE)
